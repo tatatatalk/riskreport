@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="th">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Risk Management Dashboard | Kokha Hospital
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <style>
+   :root {
+    --green:#16834b;
+    --green-dark:#105b39;
+    --mint:#eaf7f0;
+    --teal:#168b8b;
+    --ink:#20332b;
+    --muted:#718078;
+    --line:#e5eee8;
+    --bg:#f4f8f5;
+    --white:#fff;
+    --amber:#d68a24;
+    --red:#c34b58;
+    --blue:#477fc2;
+    --shadow:0 8px 28px rgba(27,75,49,.06)
+}
+* {
+    box-sizing:border-box
+}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Kanit',sans-serif;
+    font-size:14px
+}
+button,input,select,textarea {
+    font:inherit
+}
+button {
+    cursor:pointer
+}
+.layout {
+    min-height:100vh;
+    display:flex
+}
+.sidebar {
+    width:248px;
+    background:linear-gradient(165deg,#105b39,#14784a 65%,#168b70);
+    color:#fff;
+    padding:25px 17px;
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:5
+}
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 8px 30px
+}
+.logo {
+    height:45px;
+    width:45px;
+    border-radius:13px;
+    background:#fff;
+    color:var(--green);
+    display:grid;
+    place-items:center;
+    font-size:22px;
+    font-weight:700
+}
+.brand strong {
+    display:block;
+    font-size:16px;
+    line-height:1.3
+}
+.brand small {
+    font-size:10px;
+    opacity:.72;
+    letter-spacing:.4px
+}
+.nav-label {
+    font-size:10px;
+    letter-spacing:1.2px;
+    opacity:.58;
+    padding:8px 13px 10px
+}
+.nav a {
+    color:rgba(255,255,255,.78);
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border-radius:11px;
+    margin:3px 0;
+    transition:.2s
+}
+.nav a.active,.nav a:hover {
+    background:rgba(255,255,255,.16);
+    color:#fff
+}
+.nav .ico {
+    width:20px;
+    text-align:center;
+    font-size:17px
+}
+.side-bottom {
+    margin-top:auto;
+    padding:15px 12px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08);
+    border-radius:13px
+}
+.side-bottom b {
+    display:block;
+    font-size:12px
+}
+.side-bottom span {
+    font-size:11px;
+    opacity:.7
+}
+.main {
+    margin-left:248px;
+    width:calc(100% - 248px);
+    padding:0 34px 40px
+}
+.topbar {
+    height:76px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    margin-bottom:27px
+}
+.crumb {
+    color:var(--muted);
+    font-size:12px
+}
+.crumb b {
+    color:var(--green);
+    font-weight:500
+}
+.top-right {
+    display:flex;
+    align-items:center;
+    gap:12px
+}
+.today {
+    color:var(--muted);
+    font-size:12px
+}
+.avatar {
+    height:36px;
+    width:36px;
+    border-radius:50%;
+    background:#d9eee2;
+    color:var(--green-dark);
+    display:grid;
+    place-items:center;
+    font-weight:600
+}
+.mobile-brand {
+    display:none
+}
+.welcome {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:23px;
+    gap:16px
+}
+.welcome h1 {
+    font-size:25px;
+    margin:0 0 3px;
+    font-weight:600;
+    letter-spacing:-.3px
+}
+.welcome p {
+    margin:0;
+    color:var(--muted);
+    font-size:13px
+}
+.btn {
+    border:0;
+    border-radius:10px;
+    padding:10px 15px;
+    background:var(--green);
+    color:#fff;
+    font-weight:500;
+    box-shadow:0 5px 12px #16834b26
+}
+.btn:hover {
+    background:var(--green-dark)
+}
+.btn.light {
+    background:#fff;
+    color:var(--green);
+    border:1px solid var(--line);
+    box-shadow:none
+}
+.btn.small {
+    padding:7px 11px;
+    font-size:12px
+}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:18px
+}
+.stat {
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 19px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden
+}
+.stat-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    color:var(--muted);
+    font-size:12px
+}
+.stat-icon {
+    width:35px;
+    height:35px;
+    border-radius:11px;
+    display:grid;
+    place-items:center;
+    font-size:17px
+}
+.stat strong {
+    font-size:29px;
+    line-height:1.5;
+    font-weight:600;
+    display:block;
+    margin-top:7px
+}
+.stat small {
+    color:var(--muted);
+    font-size:11px
+}
+.stat:nth-child(1) .stat-icon {
+    background:#e8f5ed;
+    color:#16834b
+}
+.stat:nth-child(2) .stat-icon {
+    background:#fff3df;
+    color:#c48322
+}
+.stat:nth-child(3) .stat-icon {
+    background:#eaf2fc;
+    color:#477fc2
+}
+.stat:nth-child(4) .stat-icon {
+    background:#e5f5f4;
+    color:#168b8b
+}
+.grid {
+    display:grid;
+    grid-template-columns:1.35fr 1fr;
+    gap:17px;
+    margin-bottom:18px
+}
+.panel {
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    min-width:0
+}
+.panel-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:18px
+}
+.panel-head h2 {
+    font-size:15px;
+    margin:0;
+    font-weight:600
+}
+.panel-head p {
+    font-size:11px;
+    color:var(--muted);
+    margin:3px 0 0
+}
+.tag {
+    font-size:10px;
+    color:var(--green);
+    background:var(--mint);
+    border-radius:20px;
+    padding:5px 9px
+}
+.risk-bars {
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    height:180px;
+    padding:10px 4px 0;
+    border-bottom:1px solid var(--line)
+}
+.bar-col {
+    height:100%;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    min-width:0
+}
+.bar-count {
+    font-size:11px;
+    color:var(--muted)
+}
+.bar {
+    width:min(34px,75%);
+    min-height:3px;
+    border-radius:7px 7px 2px 2px;
+    background:linear-gradient(180deg,#62bf8c,#16834b);
+    transition:height .3s
+}
+.bar.high {
+    background:linear-gradient(180deg,#df8a8a,#c34b58)
+}
+.bar.mid {
+    background:linear-gradient(180deg,#f0c477,#d68a24)
+}
+.bar-label {
+    font-size:11px;
+    color:var(--muted);
+    padding-top:2px
+}
+.legend {
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-top:14px
+}
+.legend span {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    color:var(--muted)
+}
+.dot {
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    display:inline-block
+}
+.dept-list {
+    display:flex;
+    flex-direction:column;
+    gap:16px
+}
+.dept-row {
+    display:grid;
+    grid-template-columns:85px 1fr 28px;
+    gap:10px;
+    align-items:center
+}
+.dept-name {
+    font-size:12px;
+    color:#52645a
+}
+.track {
+    height:8px;
+    background:#eff4f0;
+    border-radius:10px;
+    overflow:hidden
+}
+.fill {
+    height:100%;
+    border-radius:10px;
+    background:linear-gradient(90deg,#75c99a,#16834b)
+}
+.dept-num {
+    text-align:right;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink)
+}
+.empty-chart {
+    height:180px;
+    display:grid;
+    place-items:center;
+    color:#9aa9a0;
+    font-size:12px;
+    text-align:center
+}
+.table-panel {
+    padding:0;
+    overflow:hidden
+}
+.table-head {
+    padding:20px 20px 15px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap
+}
+.table-head h2 {
+    font-size:15px;
+    margin:0
+}
+.table-head p {
+    font-size:11px;
+    color:var(--muted);
+    margin:3px 0 0
+}
+.filters {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap
+}
+.filters input,.filters select {
+    border:1px solid var(--line);
+    background:#fbfdfb;
+    border-radius:9px;
+    padding:8px 10px;
+    color:var(--ink);
+    outline:none;
+    font-size:12px
+}
+.filters input:focus,.filters select:focus {
+    border-color:#80bd99
+}
+.table-wrap {
+    overflow-x:auto
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:720px
+}
+thead {
+    background:#f7faf8
+}
+th {
+    text-align:left;
+    color:#7c8b82;
+    font-size:11px;
+    font-weight:500;
+    padding:12px 17px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line)
+}
+td {
+    padding:14px 17px;
+    border-bottom:1px solid #edf2ee;
+    font-size:12px;
+    vertical-align:middle
+}
+tbody tr:hover {
+    background:#fbfdfb
+}
+.id {
+    color:var(--green);
+    font-weight:600
+}
+.desc {
+    max-width:250px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis
+}
+.sub {
+    font-size:10px;
+    color:#91a097;
+    margin-top:2px
+}
+.status {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:10px;
+    white-space:nowrap
+}
+.pending {
+    background:#fff4df;
+    color:#a86c16
+}
+.progress {
+    background:#eaf2fc;
+    color:#477fc2
+}
+.done {
+    background:#e8f5ed;
+    color:#16834b
+}
+.level {
+    font-weight:600;
+    border-radius:7px;
+    padding:4px 8px;
+    background:#eef6f0;
+    color:#16834b
+}
+.level.mid {
+    background:#fff3df;
+    color:#a86c16
+}
+.level.high {
+    background:#fbeaec;
+    color:#b33f4c
+}
+.view {
+    border:1px solid #dcebe1;
+    background:#fff;
+    color:var(--green);
+    border-radius:8px;
+    padding:5px 10px;
+    font-size:11px
+}
+.view:hover {
+    background:var(--mint)
+}
+.empty {
+    padding:42px 15px;
+    text-align:center;
+    color:#8b9b91
+}
+.empty .empty-icon {
+    font-size:27px;
+    margin-bottom:8px
+}
+.table-foot {
+    padding:12px 20px;
+    color:#8a998f;
+    font-size:11px;
+    display:flex;
+    justify-content:space-between
+}
+.overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#10291dcc;
+    z-index:20;
+    align-items:center;
+    justify-content:center;
+    padding:16px
+}
+.overlay.show {
+    display:flex
+}
+.modal {
+    background:#fff;
+    border-radius:18px;
+    width:min(620px,100%);
+    max-height:90vh;
+    overflow:auto;
+    padding:24px;
+    box-shadow:0 20px 70px #10291d44
+}
+.modal-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px
+}
+.modal-head h2 {
+    font-size:18px;
+    margin:0
+}
+.close {
+    border:0;
+    background:#f0f5f1;
+    color:#607268;
+    border-radius:9px;
+    width:34px;
+    height:34px;
+    font-size:20px
+}
+.detail-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px
+}
+.detail {
+    background:#f7faf8;
+    border-radius:10px;
+    padding:11px 13px
+}
+.detail label {
+    display:block;
+    font-size:10px;
+    color:#89978e;
+    margin-bottom:4px
+}
+.detail div {
+    font-size:13px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere
+}
+.detail.full {
+    grid-column:1/-1
+}
+.modal-actions {
+    border-top:1px solid var(--line);
+    padding-top:16px;
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap
+}
+.modal-actions select,.modal-actions textarea {
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:9px;
+    color:var(--ink);
+    background:#fff
+}
+.modal-actions textarea {
+    width:100%;
+    min-height:70px;
+    resize:vertical
+}
+.notice {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:12px
+}
+@media(max-width:1050px) {
+    .sidebar {
+    width:215px
+}
+.main {
+    margin-left:215px;
+    width:calc(100% - 215px);
+    padding:0 22px 35px
+}
+.stats {
+    grid-template-columns:repeat(2,1fr)
+}
+}
+@media(max-width:760px) {
+    .sidebar {
+    display:none
+}
+.main {
+    margin:0;
+    width:100%;
+    padding:0 15px 28px
+}
+.topbar {
+    height:62px;
+    margin-bottom:20px
+}
+.mobile-brand {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--green-dark);
+    font-weight:600
+}
+.mobile-brand .logo {
+    height:32px;
+    width:32px;
+    font-size:15px;
+    border-radius:9px
+}
+.today {
+    display:none
+}
+.welcome {
+    align-items:flex-start;
+    flex-direction:column
+}
+.welcome h1 {
+    font-size:22px
+}
+.grid {
+    grid-template-columns:1fr
+}
+.stats {
+    gap:10px
+}
+.stat {
+    padding:14px
+}
+.stat strong {
+    font-size:25px
+}
+.panel {
+    padding:16px
+}
+.table-head {
+    padding:16px
+}
+.filters {
+    width:100%
+}
+.filters input {
+    flex:1;
+    min-width:130px
+}
+.detail-grid {
+    grid-template-columns:1fr
+}
+.detail.full {
+    grid-column:auto
+}
+}
+@media(max-width:390px) {
+    .stats {
+    grid-template-columns:1fr 1fr
+}
+.stat-top {
+    font-size:10px
+}
+.stat strong {
+    font-size:23px
+}
+}
+  </style>
+ </head>
+ <body>
+  <div class="layout">
+   <aside class="sidebar">
+    <div class="brand">
+     <div class="logo">
+      ✚
+     </div>
+     <div>
+      <strong>
+       โรงพยาบาลเกาะคา
+      </strong>
+      <small>
+       RISK MANAGEMENT SYSTEM
+      </small>
+     </div>
+    </div>
+    <div class="nav-label">
+     เมนูหลัก
+    </div>
+    <nav class="nav">
+     <a class="active" href="#overview">
+      <span class="ico">
+       ▦
+      </span>
+      ภาพรวม Dashboard
+     </a>
+     <a href="#reports">
+      <span class="ico">
+       ▤
+      </span>
+      รายการแจ้งเหตุการณ์
+     </a>
+    </nav>
+    <div class="nav-label" style="margin-top:22px">
+     ระบบบริหารจัดการ
+    </div>
+    <nav class="nav">
+     <a href="#risk-summary">
+      <span class="ico">
+       ◈
+      </span>
+      สรุประดับความเสี่ยง
+     </a>
+     <a href="#department-summary">
+      <span class="ico">
+       ⌂
+      </span>
+      ข้อมูลหน่วยงาน
+     </a>
+    </nav>
+    <div class="side-bottom">
+     <b>
+      ระบบรายงานความเสี่ยง
+     </b>
+     <span>
+      Kokha Hospital · Quality &amp; Safety
+     </span>
+    </div>
+   </aside>
+   <main class="main">
+    <header class="topbar">
+     <div class="mobile-brand">
+      <div class="logo">
+       ✚
+      </div>
+      โรงพยาบาลเกาะคา
+     </div>
+     <div class="crumb">
+      ระบบบริหารจัดการ /
+      <b>
+       Dashboard
+      </b>
+     </div>
+     <div class="top-right">
+      <span class="today" id="today">
+      </span>
+      <div class="avatar">
+       ผู้ดูแล
+      </div>
+     </div>
+    </header>
+    <section id="overview">
+     <div class="welcome">
+      <div>
+       <h1>
+        ภาพรวมรายงานความเสี่ยง
+       </h1>
+       <p>
+        ติดตาม วิเคราะห์ และบริหารจัดการความเสี่ยงภายในโรงพยาบาล
+       </p>
+      </div>
+     </div>
+     <div class="stats">
+      <div class="stat">
+       <div class="stat-top">
+        รายงานทั้งหมด
+        <span class="stat-icon">
+         ▤
+        </span>
+       </div>
+       <strong id="total">
+        0
+       </strong>
+       <small>
+        จำนวนรายงานที่บันทึกในระบบ
+       </small>
+      </div>
+      <div class="stat">
+       <div class="stat-top">
+        รอดำเนินการ
+        <span class="stat-icon">
+         ◷
+        </span>
+       </div>
+       <strong id="pending">
+        0
+       </strong>
+       <small>
+        รายการที่ยังไม่ได้เริ่มดำเนินการ
+       </small>
+      </div>
+      <div class="stat">
+       <div class="stat-top">
+        กำลังดำเนินการ
+        <span class="stat-icon">
+         ↻
+        </span>
+       </div>
+       <strong id="progress">
+        0
+       </strong>
+       <small>
+        รายการที่อยู่ระหว่างแก้ไข
+       </small>
+      </div>
+      <div class="stat">
+       <div class="stat-top">
+        ดำเนินการแล้ว
+        <span class="stat-icon">
+         ✓
+        </span>
+       </div>
+       <strong id="done">
+        0
+       </strong>
+       <small>
+        รายการที่ปิดการดำเนินการแล้ว
+       </small>
+      </div>
+     </div>
+    </section>
+    <section class="grid">
+     <div class="panel" id="risk-summary">
+      <div class="panel-head">
+       <div>
+        <h2>
+         การกระจายระดับความเสี่ยง
+        </h2>
+        <p>
+         จำนวนรายงานแยกตามระดับที่ได้รับแจ้ง
+        </p>
+       </div>
+       <span class="tag">
+        Risk level
+       </span>
+      </div>
+      <div id="riskChart">
+      </div>
+      <div class="legend">
+       <span>
+        <i class="dot" style="background:#62bf8c">
+        </i>
+        ระดับต่ำ
+       </span>
+       <span>
+        <i class="dot" style="background:#e7ad50">
+        </i>
+        ระดับปานกลาง
+       </span>
+       <span>
+        <i class="dot" style="background:#c96b75">
+        </i>
+        ระดับสูง
+       </span>
+      </div>
+     </div>
+     <div class="panel" id="department-summary">
+      <div class="panel-head">
+       <div>
+        <h2>
+         รายงานตามหน่วยงาน
+        </h2>
+        <p>
+         เปรียบเทียบจำนวนเหตุการณ์ที่แจ้ง
+        </p>
+       </div>
+       <span class="tag">
+        Departments
+       </span>
+      </div>
+      <div class="dept-list" id="deptChart">
+      </div>
+     </div>
+    </section>
+    <section class="panel table-panel" id="reports">
+     <div class="table-head">
+      <div>
+       <h2>
+        รายการแจ้งเหตุการณ์ล่าสุด
+       </h2>
+       <p>
+        ข้อมูลรายงานจากแบบฟอร์มแจ้งเหตุการณ์ความเสี่ยง
+       </p>
+      </div>
+      <div class="filters">
+       <input id="search" oninput="renderTable()" placeholder="ค้นหาเลขที่ / รายละเอียด..."/>
+       <select id="statusFilter" onchange="renderTable()">
+        <option value="">
+         ทุกสถานะ
+        </option>
+        <option>
+         รอดำเนินการ
+        </option>
+        <option>
+         กำลังดำเนินการ
+        </option>
+        <option>
+         ดำเนินการแล้ว
+        </option>
+       </select>
+       <select id="deptFilter" onchange="renderTable()">
+        <option value="">
+         ทุกหน่วยงาน
+        </option>
+        <option>
+         งานพยาบาล
+        </option>
+        <option>
+         งานประกัน
+        </option>
+        <option>
+         งาน IT
+        </option>
+       </select>
+      </div>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          เลขที่
+         </th>
+         <th>
+          วันที่ / เวลา
+         </th>
+         <th>
+          หน่วยงานผู้แจ้ง
+         </th>
+         <th>
+          รายละเอียดเหตุการณ์
+         </th>
+         <th>
+          ระดับ
+         </th>
+         <th>
+          สถานะ
+         </th>
+         <th>
+          จัดการ
+         </th>
+        </tr>
+       </thead>
+       <tbody id="reportRows">
+       </tbody>
+      </table>
+      <div class="empty" id="emptyState">
+       <div class="empty-icon">
+        📋
+       </div>
+       <b>
+        ยังไม่มีรายงานในระบบ
+       </b>
+       <div>
+        เมื่อมีการส่งแบบฟอร์ม รายงานจะแสดงในหน้านี้
+       </div>
+      </div>
+     </div>
+     <div class="table-foot">
+      <span id="resultCount">
+       แสดง 0 รายการ
+      </span>
+      <span>
+       ข้อมูลจากเบราว์เซอร์เครื่องนี้
+      </span>
+     </div>
+    </section>
+    <p class="notice">
+     หมายเหตุ: Dashboard นี้อ่านข้อมูลจาก localStorage ของเบราว์เซอร์เดียวกับหน้าแบบฟอร์ม หากใช้งานหลายเครื่องควรเชื่อมต่อฐานข้อมูลกลางและระบบยืนยันตัวตนก่อนใช้งานจริง
+    </p>
+   </main>
+  </div>
+  <div class="overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+   <div class="modal">
+    <div class="modal-head">
+     <h2>
+      รายละเอียดรายงานความเสี่ยง
+     </h2>
+     <button class="close" onclick="closeDetail()">
+      ×
+     </button>
+    </div>
+    <div id="detailContent">
+    </div>
+    <div class="modal-actions">
+     <label for="newStatus">
+      ปรับสถานะ
+     </label>
+     <select id="newStatus">
+      <option>
+       รอดำเนินการ
+      </option>
+      <option>
+       กำลังดำเนินการ
+      </option>
+      <option>
+       ดำเนินการแล้ว
+      </option>
+     </select>
+     <button class="btn small" onclick="saveStatus()">
+      บันทึกสถานะ
+     </button>
+     <textarea id="adminNote" placeholder="บันทึกหมายเหตุสำหรับการติดตาม (ถ้ามี)"></textarea>
+     <button class="btn small" onclick="saveNote()">
+      บันทึกหมายเหตุ
+     </button>
+    </div>
+   </div>
+  </div>
+  <script>
+   // ตั้งค่าระบบ
+const STORE = 'riskReports';
+let reports = [];
+let activeId = null;
+
+const $ = id => document.getElementById(id);
+
+// อ่านข้อมูลจาก Local Storage
+function readData() {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORE) || '[]');
+        reports = Array.isArray(data) ? data : [];
+    } catch (error) {
+        reports = [];
+    }
+}
+
+// จัดรูปแบบสถานะและระดับความเสี่ยง
+function statusClass(status) {
+    return status === 'ดำเนินการแล้ว' ? 'done'
+        : status === 'กำลังดำเนินการ' ? 'progress'
+        : 'pending';
+}
+
+function riskClass(level, category) {
+    if (category === 'support') {
+        return Number(level) >= 4 ? 'high'
+            : Number(level) === 3 ? 'mid' : '';
+    }
+
+    return ['G', 'H', 'I'].includes(String(level).toUpperCase())
+        ? 'high'
+        : ['D', 'E', 'F'].includes(String(level).toUpperCase())
+        ? 'mid' : '';
+}
+
+function dateText(value) {
+    if (!value) return '-';
+
+    const date = new Date(value + 'T00:00:00');
+    return isNaN(date) ? value : date.toLocaleDateString('th-TH', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+// แสดงสถิติ Dashboard
+function renderStats() {
+    $('total').textContent = reports.length;
+
+    $('pending').textContent = reports.filter(r =>
+        !r.status || r.status === 'รอดำเนินการ'
+    ).length;
+
+    $('progress').textContent = reports.filter(r =>
+        r.status === 'กำลังดำเนินการ'
+    ).length;
+
+    $('done').textContent = reports.filter(r =>
+        r.status === 'ดำเนินการแล้ว'
+    ).length;
+}
+
+// แสดงกราฟระดับความเสี่ยง
+function renderRisk() {
+    const levels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+    const support = ['1', '2', '3', '4', '5'];
+
+    const clinical = reports.filter(r => r.riskCategory !== 'support');
+
+    const data = levels.map(level =>
+        clinical.filter(r =>
+            String(r.riskLevel).toUpperCase() === level
+        ).length
+    );
+
+    const sdata = support.map(level =>
+        reports.filter(r =>
+            r.riskCategory === 'support' &&
+            String(r.riskLevel) === level
+        ).length
+    );
+
+    const max = Math.max(1, ...data, ...sdata);
+
+    if (!reports.length) {
+        $('riskChart').innerHTML =
+            '<div class="empty-chart">ยังไม่มีข้อมูลสำหรับแสดงกราฟ</div>';
+        return;
+    }
+
+    const clinicalBars = levels.map((level, i) => `
+        <div class="bar-col">
+            <span class="bar-count">${data[i]}</span>
+            <div class="bar ${i >= 6 ? 'high' : i >= 3 ? 'mid' : ''}"
+                style="height:${Math.max(data[i] ? 5 : 2, data[i] / max * 130)}px">
+            </div>
+            <span class="bar-label">${level}</span>
+        </div>
+    `).join('');
+
+    const supportBars = support.map((level, i) => `
+        <div class="bar-col">
+            <span class="bar-count">${sdata[i]}</span>
+            <div class="bar ${i >= 3 ? 'high' : i === 2 ? 'mid' : ''}"
+                style="height:${Math.max(sdata[i] ? 5 : 2, sdata[i] / max * 130)}px">
+            </div>
+            <span class="bar-label">${level}</span>
+        </div>
+    `).join('');
+
+    $('riskChart').innerHTML = `
+        <div class="risk-bars">
+            ${clinicalBars}
+            ${supportBars}
+        </div>
+    `;
+}
+
+// แสดงข้อมูลตามหน่วยงาน
+function renderDepts() {
+    const names = ['งานพยาบาล', 'งานประกัน', 'งาน IT'];
+
+    const counts = names.map(name =>
+        reports.filter(r => r.department === name).length
+    );
+
+    const max = Math.max(1, ...counts);
+
+    $('deptChart').innerHTML = names.map((name, i) => `
+        <div class="dept-row">
+            <span class="dept-name">${name}</span>
+            <div class="track">
+                <div class="fill" style="width:${counts[i] / max * 100}%"></div>
+            </div>
+            <span class="dept-num">${counts[i]}</span>
+        </div>
+    `).join('') + (
+        reports.some(r => !names.includes(r.department))
+            ? `<div class="sub">หน่วยงานอื่น ๆ: ${
+                reports.filter(r => !names.includes(r.department)).length
+            } รายการ</div>`
+            : ''
+    );
+}
+
+// ป้องกัน HTML ที่มาจากข้อมูลผู้ใช้
+function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+// แสดงรายการรายงาน
+function renderTable() {
+    const query = $('search').value.trim().toLowerCase();
+    const status = $('statusFilter').value;
+    const department = $('deptFilter').value;
+
+    const filtered = reports.filter(r =>
+        (!query || [r.id, r.eventDesc, r.department].some(value =>
+            String(value || '').toLowerCase().includes(query)
+        )) &&
+        (!status || (r.status || 'รอดำเนินการ') === status) &&
+        (!department || r.department === department)
+    );
+
+    $('reportRows').innerHTML = filtered.map(r => `
+        <tr>
+            <td class="id">#${esc(r.id ?? '-')}</td>
+            <td>
+                ${dateText(r.eventDate)}
+                <div class="sub">${esc(r.eventTime || '-')} น.</div>
+            </td>
+            <td>${esc(r.department || '-')}</td>
+            <td>
+                <div class="desc" title="${esc(r.eventDesc || '')}">
+                    ${esc(r.eventDesc || '-')}
+                </div>
+            </td>
+            <td>
+                <span class="level ${riskClass(r.riskLevel, r.riskCategory)}">
+                    ${esc(r.riskCategory === 'support' ? 'สนับสนุน ' : 'Clinical ')}
+                    ${esc(r.riskLevel || '-')}
+                </span>
+            </td>
+            <td>
+                <span class="status ${statusClass(r.status)}">
+                    ${esc(r.status || 'รอดำเนินการ')}
+                </span>
+            </td>
+            <td>
+                <button class="view"
+                    onclick="openDetail('${String(r.id ?? '').replace(/'/g, '')}')">
+                    ดูรายละเอียด
+                </button>
+            </td>
+        </tr>
+    `).join('');
+
+    $('emptyState').style.display = filtered.length ? 'none' : 'block';
+
+    $('resultCount').textContent =
+        `แสดง ${filtered.length} จาก ${reports.length} รายการ`;
+}
+
+// อัปเดตข้อมูล Dashboard
+function refresh() {
+    readData();
+    renderStats();
+    renderRisk();
+    renderDepts();
+    renderTable();
+}
+
+// เปิดหน้าต่างรายละเอียดรายงาน
+function openDetail(id) {
+    const report = reports.find(r => String(r.id) === String(id));
+    if (!report) return;
+
+    activeId = id;
+
+    $('newStatus').value = report.status || 'รอดำเนินการ';
+    $('adminNote').value = report.adminNote || '';
+
+    const item = (label, value, full = false) => `
+        <div class="detail ${full ? 'full' : ''}">
+            <label>${label}</label>
+            <div>${esc(value || '-')}</div>
+        </div>
+    `;
+
+    $('detailContent').innerHTML = `
+        <div class="detail-grid">
+            ${item('เลขที่รายงาน', '#' + report.id)}
+            ${item('หน่วยงานผู้แจ้ง', report.department)}
+            ${item('วันที่เกิดเหตุ', dateText(report.eventDate))}
+            ${item('เวลาเกิดเหตุ', report.eventTime)}
+            ${item('ประเภทความเสี่ยง',
+                report.riskCategory === 'support'
+                    ? 'สนับสนุน'
+                    : 'Clinical (ทางคลินิก)'
+            )}
+            ${item('ระดับความเสี่ยง', report.riskLevel)}
+            ${item('หน่วยงานที่เกี่ยวข้อง',
+                (report.relatedDepts || []).join(', '), true
+            )}
+            ${item('รายละเอียดเหตุการณ์', report.eventDesc, true)}
+            ${item('การแก้ไขเบื้องต้น', report.initialFix, true)}
+            ${item('ไฟล์แนบ',
+                (report.attachments || []).map(f => f.name).join(', ') || 'ไม่มีไฟล์แนบ',
+                true
+            )}
+            ${item('วันที่ส่งรายงาน',
+                report.submittedAt
+                    ? new Date(report.submittedAt).toLocaleString('th-TH')
+                    : '-',
+                true
+            )}
+        </div>
+    `;
+
+    $('detailOverlay').classList.add('show');
+}
+
+// ปิดหน้าต่างรายละเอียด
+function closeDetail() {
+    $('detailOverlay').classList.remove('show');
+    activeId = null;
+}
+
+// บันทึกการเปลี่ยนแปลงรายงาน
+function updateActive(callback) {
+    const index = reports.findIndex(r =>
+        String(r.id) === String(activeId)
+    );
+
+    if (index < 0) return;
+
+    callback(reports[index]);
+
+    reports[index].lastModified = new Date().toISOString();
+
+    localStorage.setItem(STORE, JSON.stringify(reports));
+
+    refresh();
+    openDetail(activeId);
+}
+
+// บันทึกสถานะ
+function saveStatus() {
+    if (activeId === null) return;
+
+    updateActive(report => {
+        report.status = $('newStatus').value;
+    });
+}
+
+// บันทึกหมายเหตุ
+function saveNote() {
+    if (activeId === null) return;
+
+    updateActive(report => {
+        report.adminNote = $('adminNote').value.trim();
+    });
+}
+
+// เริ่มต้นระบบ
+$('today').textContent = new Date().toLocaleDateString('th-TH', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+});
+
+window.addEventListener('storage', event => {
+    if (event.key === STORE) refresh();
+});
+
+refresh();
+  </script>
+ </body>
+</html>
