@@ -182,15 +182,14 @@
 
 <script>
   // ---- Data ----
-  const DEPARTMENTS = ['งานพยาบาล', 'งานประกัน', 'งาน IT'];
-  const REL_DEPTS = [
-    { name: 'งานพยาบาล' },
-    { name: 'งานประกัน' },
-    { name: 'งาน IT' },
-    { name: 'งานแพทย์' },
-    { name: 'งานเภสัชกรรม' },
-    { name: 'งานบริหาร' },
-  ];
+  const DEFAULT_REPORTER_DEPTS = ['งานพยาบาล', 'งานประกัน', 'งาน IT'];
+  const DEFAULT_RELATED_DEPTS = ['งานพยาบาล', 'งานประกัน', 'งาน IT', 'งานแพทย์', 'งานเภสัชกรรม', 'งานบริหาร'];
+  function readDepartmentConfig() {
+    try { return JSON.parse(localStorage.getItem('riskConfig') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function getReporterDepartments() { const c = readDepartmentConfig(); return Array.isArray(c.reporterDepartments) ? c.reporterDepartments : DEFAULT_REPORTER_DEPTS; }
+  function getRelatedDepartments() { const c = readDepartmentConfig(); return Array.isArray(c.relatedDepartments) ? c.relatedDepartments : DEFAULT_RELATED_DEPTS; }
   // ระดับ Clinical ตามมาตรฐาน NCC MERP (A=near miss → I=เสียชีวิต)
   const CLINIC_LEVELS = ['A','B','C','D','E','F','G','H','I'];
   // ระดับสนับสนุน 1-5 (1=ไม่เสียหาย, 5=ร้ายแรง)
@@ -205,7 +204,11 @@
   // ---- Init ----
   window.addEventListener('DOMContentLoaded', () => {
     buildRiskButtons();
+    refreshDepartmentOptions();
     buildRelDepts();
+    // รับข้อมูลที่ Dashboard เพิ่ม/ลบจาก localStorage เดียวกัน
+    window.addEventListener('storage', event => { if (event.key === 'riskConfig') refreshDepartmentOptions(); });
+    window.addEventListener('focus', refreshDepartmentOptions);
     initDate();
     initTime24();
     setupFileDrop();
@@ -326,32 +329,47 @@
     });
   }
 
-  function buildRelDepts() {
-    const optionsDiv = document.getElementById('relDeptOptions');
-    REL_DEPTS.forEach(d => {
-      const label = document.createElement('label');
-      label.className = 'multiselect-option';
-      label.innerHTML = `
-        <input type="checkbox" name="relDept" value="${d.name}">
-        <div class="option-check">
-          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="2,6 5,9 10,3"/>
-          </svg>
-        </div>
-        <span>${d.name}</span>
-      `;
-      label.querySelector('input').addEventListener('change', function() {
-        label.classList.toggle('selected', this.checked);
-        updateRelDeptTags();
-      });
-      optionsDiv.appendChild(label);
-    });
+  function refreshDepartmentOptions() {
+    const select = document.getElementById('deptSelect');
+    if (select) {
+      const current = select.value;
+      const reporterDepartments = getReporterDepartments();
+      select.innerHTML = '<option value="">— เลือกหน่วยงาน —</option>';
+      reporterDepartments.forEach(name => select.add(new Option(name, name)));
+      if (reporterDepartments.includes(current)) select.value = current;
+      else { select.value = ''; selectedDept = ''; select.classList.remove('selected'); }
+    }
 
-    document.getElementById('relDeptTrigger').addEventListener('click', () => {
+    const optionsDiv = document.getElementById('relDeptOptions');
+    if (optionsDiv) {
+      const selected = new Set([...document.querySelectorAll('input[name="relDept"]:checked')].map(x => x.value));
+      optionsDiv.innerHTML = '';
+      getRelatedDepartments().forEach(name => {
+        const label = document.createElement('label');
+        label.className = 'multiselect-option';
+        label.innerHTML = `
+          <input type="checkbox" name="relDept" value="${name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}" ${selected.has(name) ? 'checked' : ''}>
+          <div class="option-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <span></span>`;
+        label.querySelector('span').textContent = name;
+        const checkbox = label.querySelector('input');
+        label.classList.toggle('selected', checkbox.checked);
+        checkbox.addEventListener('change', function() {
+          label.classList.toggle('selected', this.checked);
+          updateRelDeptTags();
+        });
+        optionsDiv.appendChild(label);
+      });
+      updateRelDeptTags();
+    }
+  }
+
+  function buildRelDepts() {
+    const trigger = document.getElementById('relDeptTrigger');
+    trigger.addEventListener('click', () => {
       document.getElementById('relDeptMulti').classList.toggle('open');
       hideError('err-reldept');
     });
-
     document.addEventListener('click', e => {
       if (!document.getElementById('relDeptMulti').contains(e.target)) {
         document.getElementById('relDeptMulti').classList.remove('open');
